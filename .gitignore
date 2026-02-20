@@ -1,0 +1,22 @@
+# Plugin directory (lazy.nvim manages this)
+lazy-lock.json
+
+# Undo history
+.vim/
+undodir/
+
+# Neovim data files
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# LSP/Mason installed servers
+.mason/
+
+# Any local-only config you might add later
+local.lua
+*.local.lua
