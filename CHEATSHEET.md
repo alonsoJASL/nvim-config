@@ -26,7 +26,7 @@
 
 ## ⌨️ Keybindings
 
-**Leader Key:** `Space`
+**Leader Key:** `,` (comma)
 
 ### File Navigation (Telescope)
 | Keymap | Action |

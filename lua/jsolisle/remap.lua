@@ -1,5 +1,5 @@
--- Set leader key
-vim.g.mapleader = ","
+-- Leader is set in init.lua, before the lazy.nvim bootstrap, because plugin
+-- specs capture it at load time. Do not set it again here.
 
 -- File explorer
 vim.keymap.set("n", "<leader>pv", vim.cmd.Ex, { desc = "Open file explorer" })
