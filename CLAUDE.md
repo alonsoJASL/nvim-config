@@ -1,7 +1,7 @@
 # Neovim Configuration
 
 Personal Neovim config, loaded from `~/.config/nvim`. Must run on two machines:
-a macOS laptop (Neovim 0.12.4, Terminal.app) and an Ubuntu 20.04 workstation
+a macOS laptop (Neovim 0.12.5, Terminal.app) and an Ubuntu 20.04 workstation
 (Neovim 0.13.0-dev, kitty or gnome-terminal). Portability is the primary
 constraint: one config, two Neovim versions.
 
@@ -30,9 +30,21 @@ before committing. A broken `init.lua` makes the editor unusable.
 
 ## Cross-machine rules
 
-- `lazy-lock.json` pins plugin commits. It is the only mechanism keeping the
-  two machines identical. Currently it is listed in `.gitignore` and untracked
-  (see Known issues).
+- `lazy-lock.json` stays untracked on purpose. Plugin versions are pinned in
+  the spec instead, where a diff is reviewable: every plugin carries either a
+  `branch` or a `version`. Never add a plugin without one. This is weaker than
+  a lockfile -- it pins a range, not a commit, so the two machines can land on
+  different commits within one tag -- and it is a deliberate trade.
+- `version = "*"` suits only four plugins, whose tags are current:
+  `nvim-lspconfig`, `conform.nvim`, `mason.nvim`, `LuaSnip`. Everything else is
+  branch-pinned. Do not set a global `defaults = { version = "*" }`: it would
+  pull `nvim-treesitter` back to the master-era `v0.10.0` and `nvim-cmp` to the
+  abandoned `v0.0.2`, and `plenary.nvim`'s newest tag is from 2023.
+- `nvim-treesitter` `main` shells out to a `tree-sitter` CLI binary to build
+  parsers; `master` used `cc`. The CLI is a per-machine install and is a
+  separate package from the library: `brew install tree-sitter-cli` on macOS,
+  `cargo install tree-sitter-cli` on Ubuntu 20.04, whose apt has no usable
+  version. Without it, parsers fail to build and highlighting is silently off.
 - Never hardcode an absolute path or a package manager. `set.lua` uses
   `os.getenv("HOME")`; `apt`, `brew`, `pip` and `cargo` differ per machine, so
   external tools are named in comments, never installed by the config.
@@ -46,34 +58,31 @@ before committing. A broken `init.lua` makes the editor unusable.
 
 ## Conventions
 
-- Leader is `,` (comma), not Space. It is set in `init.lua` before the
-  lazy.nvim bootstrap, and again in `remap.lua`.
+- Leader is `,` (comma), not Space. It is set only in `init.lua`, before the
+  lazy.nvim bootstrap, because plugin specs capture it at load time.
 - Mason installs language servers under `stdpath("data")`, outside this repo.
   Server availability is machine state, not config state.
-- `ensure_installed` lists exist in two places with different meanings:
-  treesitter parsers and mason LSP server names. They are unrelated.
+- Parser and server lists are unrelated: treesitter parsers are the argument
+  to `require("nvim-treesitter").install(...)`, mason servers are
+  `ensure_installed`.
+- LSP uses `vim.lsp.config` and mason-lspconfig's `automatic_enable`. Do not
+  reintroduce `require("lspconfig").<server>.setup{}`: it is deprecated and
+  goes away in nvim-lspconfig v3.0.0.
 
 ## Known issues
 
-Open, not yet fixed. Do not treat these as intentional.
-
-- `lazy-lock.json` is in `.gitignore` and is untracked. Plugin versions do not
-  sync between machines, which defeats the lockfile.
-- `nvim-treesitter` has no `branch` pin, so the installed copy is the `main`
-  rewrite, where `require("nvim-treesitter.configs")` does not exist. The
-  treesitter `config` block fails at every startup. Verified on macOS 0.12.4:
-  no treesitter highlighting or indent is active.
-- `CHEATSHEET.md` states the leader key is Space. It is `,`.
-- mason-lspconfig 2.x replaced `automatic_installation` with `automatic_enable`,
-  which defaults to true. The passed key is ignored, and the explicit
-  `setup{}` calls duplicate what `automatic_enable` already does. Verified.
-- `require("lspconfig")` prints a deprecation traceback at every startup and
-  is removed in nvim-lspconfig v3.0.0. Installed version is v2.6.0. Verified.
-- `vim.loop` in the lazy.nvim bootstrap is a deprecated alias of `vim.uv`.
-- `init.lua` has no trailing newline.
+- A failed parser build is invisible at startup. `install()` returns false and
+  logs, but nothing is raised, so missing highlighting looks like a config
+  fault. Check `stdpath("data")/site/parser` before debugging elsewhere.
 - `.gitignore` reserves `local.lua` and `*.local.lua` for machine-specific
   overrides, but nothing loads them. There is no per-machine escape hatch yet.
+- Ubuntu 20.04 ships node too old for Mason's `pyright` and `ts_ls`, and glibc
+  2.31 may be too old for some Mason binaries. Unverified; `:checkhealth mason`
+  on the workstation would settle it.
 
 ## Session Context
 
-None. No `.claude/last_migration.md` was present at init.
+Fixed on 2026-09-10: treesitter migrated to the `main` API, LSP moved off the
+deprecated lspconfig framework, and every plugin given a branch or version pin.
+Verified on macOS 0.12.5 only. The Ubuntu 20.04 workstation still needs
+`cargo install tree-sitter-cli`, a `:Lazy sync`, and a headless start.

@@ -23,6 +23,7 @@ require("lazy").setup({
   -- Colorscheme
   {
     "Mofiqul/dracula.nvim",
+    branch = "main",
     priority = 1000,
     config = function()
       -- Only use Dracula if terminal supports true color
@@ -39,7 +40,9 @@ require("lazy").setup({
   {
     'nvim-telescope/telescope.nvim',
     branch = '0.1.x',
-    dependencies = { 'nvim-lua/plenary.nvim' },
+    dependencies = {
+      { 'nvim-lua/plenary.nvim', branch = 'master' },
+    },
     config = function()
       local builtin = require('telescope.builtin')
       vim.keymap.set('n', '<leader>ff', builtin.find_files, { desc = 'Find files' })
@@ -81,9 +84,10 @@ require("lazy").setup({
   -- LSP Configuration
   {
     "neovim/nvim-lspconfig",
+    version = "*",
     dependencies = {
-      "williamboman/mason.nvim",
-      "williamboman/mason-lspconfig.nvim",
+      { "williamboman/mason.nvim", version = "*" },
+      { "williamboman/mason-lspconfig.nvim", branch = "main" },
     },
     config = function()
       require("mason").setup()
@@ -120,12 +124,13 @@ require("lazy").setup({
   -- Autocompletion
   {
     "hrsh7th/nvim-cmp",
+    branch = "main",
     dependencies = {
-      "hrsh7th/cmp-nvim-lsp",
-      "hrsh7th/cmp-buffer",
-      "hrsh7th/cmp-path",
-      "L3MON4D3/LuaSnip",
-      "saadparwaiz1/cmp_luasnip",
+      { "hrsh7th/cmp-nvim-lsp", branch = "main" },
+      { "hrsh7th/cmp-buffer", branch = "main" },
+      { "hrsh7th/cmp-path", branch = "main" },
+      { "L3MON4D3/LuaSnip", version = "*" },
+      { "saadparwaiz1/cmp_luasnip", branch = "master" },
     },
     config = function()
       local cmp = require("cmp")
@@ -171,6 +176,7 @@ require("lazy").setup({
   -- Linting
   {
     "mfussenegger/nvim-lint",
+    branch = "master",
     event = { "BufReadPre", "BufNewFile" },
     config = function()
       local lint = require("lint")
@@ -197,6 +203,7 @@ require("lazy").setup({
   -- Formatting
   {
     "stevearc/conform.nvim",
+    version = "*",
     event = { "BufReadPre", "BufNewFile" },
     config = function()
       local conform = require("conform")
